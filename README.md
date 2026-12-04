@@ -1,182 +1,50 @@
-# LibRS Rest API server
-## Overview
+1. This paper by Gupta et al
+https://link.springer.com/chapter/10.1007/978-3-319-10584-0_23
+2. https://www.mathworks.com/help/vision/ref/readapriltag.html
 
-This Python library provides a convenient wrapper to interact with the [RealSense REST API], a FastAPI-based service that exposes the functionality of the RealSense SDK (librealsense) over a network.
+1. Research question: State your project as a specific question or hypothesis that your experiments can answer.
+To what extent can mobile robotics effectively and practically be used to do the work of a professor attendance policy and how does it compare to public LLM sources?
 
-It simplifies remote control and data streaming from RealSense devices by handling communication protocols for:
+2. Background: In about 300 words, summarize what you learned from your sources. What is the standard approach to this problem? Or at least how do the sources you look at try to solve things? What are their known strengths and weaknesses?
+Learning Rich Features from RGB-D Images for Object Detection and Segmentation:
 
-1.  **RESTful Operations:** For device discovery, configuration, and control.
-2.  **WebRTC:** For efficient, browser-compatible live video streaming (RGB, Depth).
-3.  **Socket.IO:** For real-time streaming of frame metadata and point cloud data.
-    * In order to decode point cloud data in the client, follow those steps:
-        * Decode Base64 string to Uint8Array
-        * 'bytes' now holds the raw byte data that originated from the NumPy array
-        * Interpret bytes as Float32Array.
-        IMPORTANT ASSUMPTION: We assume the original NumPy array used float32.
-        If it used float64 (Python's default float), use Float64Array here.
-        The ArrayBuffer gives access to the raw binary data buffer of the Uint8Array.
-        The Float32Array constructor creates a *view* over that buffer, interpreting
-        groups of 4 bytes as 32-bit floats without copying data.
-        * Now you can use the 'vertices' Float32Array
-    * Motion raw data is also propogated using this socket.io channel
+Gupta Paper
+One of the main challenges in autonomous robot navigation is accurately interpreting the surrounding environment to identify obstacles and distinguish between navigable and non-navigable areas. In their paper, Learning Rich Features from RGB-D Images for Object Detection and Segmentation, Gupta et al. (2014) explore how combining color and depth information can improve a robot's understanding of its environment.
+Traditional approaches discussed in the paper rely on object detection or semantic segmentation. Object detection identifies objects using bounding boxes, while semantic segmentation assigns a category to individual pixels. However, bounding boxes do not necessarily capture the exact shape of an obstacle, and semantic segmentation does not distinguish between individual objects of the same category.
+The authors propose an improved approach using convolutional neural networks (CNNs) and a depth encoding technique called HHA. Rather than processing raw depth measurements alone, HHA incorporates horizontal disparity, height above the ground, and surface orientation relative to gravity. This provides additional spatial information that helps distinguish objects and environmental surfaces. The researchers also use a random forest classifier to identify individual object boundaries. Their approach achieved an average object detection precision of 37.3%, representing a 56% relative improvement over previous methods.
+A major strength of this approach is its ability to combine visual and geometric information, allowing for a more detailed understanding of cluttered indoor environments. However, the approach also has limitations, including limited training data, potential overfitting, and computational requirements. The researchers found that excessive use of synthetic training data could actually reduce performance because the generated environments did not accurately represent real-world conditions.
+These findings are relevant to our TurtleBot project because developing an effective cost map requires accurately identifying obstacles and understanding the surrounding environment. Although implementing the complete neural network approach may be beyond the scope of our project, we can apply the underlying concept of using spatial information to represent obstacles and support autonomous navigation and collision avoidance.
 
-## Support Features
 
-*   **Device Management:**
-    *   List connected RealSense devices.
-    *   Get detailed information about specific devices (name, serial, firmware, etc.).
-    *   Perform hardware resets remotely.
-*   **Sensor & Option Control:**
-    *   List available sensors on a device.
-    *   Get detailed sensor information and supported stream profiles.
-    *   List and retrieve current values for sensor options (e.g., exposure, gain).
-    *   Update writable sensor options.
-*   **REST-based Stream Control:**
-    *   Start/Stop streams with specific configurations (resolution, format, FPS).
-    *   Check the streaming status of a device.
-*   **WebRTC Video Streaming:**
-    *   Initiate WebRTC sessions with the API to receive live video feeds.
-    *   Handles the offer/answer and ICE candidate exchange mechanisms required for WebRTC setup (via REST endpoints).
-*   **Socket.IO Data Streaming:**
-    *   Establish a Socket.IO connection to the API.
-    *   Receive real-time events containing:
-        *   Frame metadata (timestamps, frame numbers, etc.).
-        *   Point cloud data streams.
+3. Your approach: Describe what you will implement. Name the algorithms, ROS~2 packages, and nodes you expect to use, and say which parts you will write yourself and which you will reuse.
+We will implement a public LLM, OpenCV for AprilTag and/or YOLO, and an RGBD camera. The part we will write ourselves is the algorithm for comparing student to seat for the RGBD.
 
-## Missing Features
-* Not all SDK capabilities are yet supported(e.g. Texture Mapping, Post processing filters,...)
+4. Minimum viable project: What is the least you commit to delivering? 
+Recognize a person
 
-**All endpoints and supported features are documented and available for interactive exploration at the `/docs` endpoint using the built-in OpenAPI (Swagger) UI.**
+5. Stretch goal: What will you attempt if the MVP goes well?
+Facial recognition and so this way, a professor will not have to submit seating chart.
 
-## Installation
-
-### API Server Setup
-
-Requires Python 3.10+ (tested through 3.14).
-
-1. **Create a virtual environment:**
-
-   ```bash
-   python3 -m venv venv
-   source venv/bin/activate  # On Windows: venv\Scripts\activate
-   ```
-
-2. **Install dependencies:**
-
-   ```bash
-   python3 install.py
-   ```
-
-   This installs the packages listed in `requirements.txt` and, if `pyrealsense2`
-   is not already importable, also pulls it from PyPI. If you already have
-   `pyrealsense2` installed (locally built, system package, or any pip install),
-   the script leaves it untouched.
-
-3. **Run API server:**
-
-   You can start the server using either method:
-   
-   ```bash
-   python main.py
-   ```
-   
-   Or use the shell script (Linux/macOS):
-   
-   ```bash
-   ./start_server.sh
-   ```
-
-   The API server will start on `http://localhost:8000`
-
-4. **Verify the API:**
-
-   Open your browser and navigate to `http://localhost:8000/docs` to explore the API documentation via Swagger UI.
-
-### React Viewer Setup (Optional)
-
-For a modern web-based UI to interact with RealSense devices:
-
-1. **Prerequisites:**
-   - Node.js 18+ and npm installed
-
-2. **Navigate to the React viewer directory:**
-
-   ```bash
-   cd tools/react-viewer
-   ```
-
-3. **Install dependencies:**
-
-   ```bash
-   npm install
-   ```
-
-4. **Configure environment (if needed):**
-
-   Copy `.env.example` to `.env` and adjust settings if your API server runs on a different port.
-
-## Usage
-
-### Running with React Viewer
-
-1. **Start the REST API server** (in one terminal):
-
-   ```bash
-   # From wrappers/rest-api directory
-   python main.py
-   ```
-
-2. **Start the React viewer** (in another terminal):
-
-   ```bash
-   # From wrappers/rest-api/tools/react-viewer directory
-   npm run dev
-   ```
-
-3. **Open in browser:**
-
-   Navigate to `http://localhost:3000`
-
-For more details about the React viewer features and development, see `tools/react-viewer/README.md`.
-
-### Running Tests
-
-The `run_tests.py` helper at the rest-api root runs both the backend pytest suite and the React viewer Vitest suite:
-
-```bash
-# From wrappers/rest-api:
-python run_tests.py             # run both backend + frontend
-python run_tests.py --backend   # backend pytest only
-python run_tests.py --frontend  # react-viewer Vitest only
-```
-
-You can also run each suite directly:
-
-```bash
-# Backend (FastAPI / pytest)
-pytest tests/
-
-# Frontend (React viewer / Vitest)
-cd tools/react-viewer && npm test
-```
-
-For React viewer end-to-end Playwright tests and full setup details, see
-[`tools/react-viewer/tests/INSTALLATION.md`](tools/react-viewer/tests/INSTALLATION.md).
-
-## Advanced Testing
-
-**For comprehensive testing with test extras (from the repository root):**
-
-```bash
-pip3 install -r wrappers/rest-api/requirements.txt -r unit-tests/wrappers/rest-api/requirements.txt
-```
-
-## Missing features that may be added in the future
-
-1. Post Processing Filters (Advanced)
-2. Record and Playback
-3. Agent / Ask for assistant
-4. Advanced texture mapping
-5. Metadata
-
-**Note:** Basic 3D point cloud visualization and IMU data viewing are available in the React viewer.
+6. Risks: List the three biggest risks to your project (technical, hardware, or time). For each, say how you will reduce the risk or what your fallback is. For example, if you have three finals next week, that would be a time risk. If you're worried about using too much compute and running out of RAM, that's a hardware risk.
+Privacy issues
+Accuracy
+Logistics
+7. Timeline: Give a work plan from now until to the final demo. When do you want to have certain components done? If you have a teammate, say who is responsible for what.
+make interface for professor to input class seating(this could be anything or literally an array in the program)
+3 ideas: AprilTag, Object Recognition with RGBD, Using LLM API
+1. AprilTag:
+List out a 1-1 for Tag to Student.
+At the beginning of class students hold AprilTag, robot/camera takes photo
+Determine which students are present
+Return attendance
+2. Object Recognition with RGBD:
+Take photo of class
+Draw bounding boxes around people
+Determine positions of people using RGBD.
+Compare with seating chart
+Return attendance
+Stretch Goal: Facial Recognition meaning no seating chart required.
+3. LLM API:
+Take photo of class
+Give AI access to seating chart and the photo and prompt which students are present
+Return attendance
