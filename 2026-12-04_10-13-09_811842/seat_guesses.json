@@ -1,0 +1,104 @@
+{
+  "matches": [
+    {
+      "person_id": 1,
+      "chair_id": "A4",
+      "estimated_position_inches": [
+        85.32,
+        122.72
+      ],
+      "horizontal_angle_deg": -3.95,
+      "nearest_chairs": [
+        {
+          "chair_id": "A4",
+          "offset_inches": 3.02
+        },
+        {
+          "chair_id": "A5",
+          "offset_inches": 22.84
+        }
+      ],
+      "status": "estimated"
+    },
+    {
+      "person_id": 2,
+      "chair_id": "C3",
+      "estimated_position_inches": [
+        53.12,
+        218.07
+      ],
+      "horizontal_angle_deg": -12.74,
+      "nearest_chairs": [
+        {
+          "chair_id": "C3",
+          "offset_inches": 7.19
+        },
+        {
+          "chair_id": "C2",
+          "offset_inches": 17.24
+        }
+      ],
+      "status": "estimated"
+    },
+    {
+      "person_id": 3,
+      "chair_id": "B6",
+      "estimated_position_inches": [
+        129.59,
+        180.83
+      ],
+      "horizontal_angle_deg": 17.47,
+      "nearest_chairs": [
+        {
+          "chair_id": "B6",
+          "offset_inches": 13.05
+        },
+        {
+          "chair_id": "B5",
+          "offset_inches": 25.11
+        }
+      ],
+      "status": "estimated"
+    },
+    {
+      "person_id": 4,
+      "chair_id": null,
+      "estimated_position_inches": [
+        204.55,
+        300.39
+      ],
+      "horizontal_angle_deg": 25.02,
+      "nearest_chairs": [
+        {
+          "chair_id": "C8",
+          "offset_inches": 87.89
+        },
+        {
+          "chair_id": "C7",
+          "offset_inches": 97.36
+        }
+      ],
+      "status": "too_far"
+    },
+    {
+      "person_id": 5,
+      "chair_id": null,
+      "estimated_position_inches": [
+        187.31,
+        291.06
+      ],
+      "horizontal_angle_deg": 22.4,
+      "nearest_chairs": [
+        {
+          "chair_id": "C8",
+          "offset_inches": 75.42
+        },
+        {
+          "chair_id": "C7",
+          "offset_inches": 81.33
+        }
+      ],
+      "status": "too_far"
+    }
+  ]
+}
